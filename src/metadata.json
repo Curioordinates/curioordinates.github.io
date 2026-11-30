@@ -150,7 +150,7 @@
    "curse": {
       "id": 30,
       "short_description": "Places with a curse attached, from cursed buildings and families to blighted land, and the tales of how they came to be.",
-      "count": 304
+      "count": 614
    },
    "cyclopean": {
       "id": 31,
@@ -165,12 +165,12 @@
    "demon": {
       "id": 33,
       "short_description": "Tales of demons: evil spirits that tempt, torment or strike bargains with mortals.",
-      "count": 13
+      "count": 88
    },
    "devil": {
       "id": 34,
       "short_description": "Places where the Devil is said to have walked, struck bargains or left his mark.",
-      "count": 85
+      "count": 352
    },
    "devils-bridge": {
       "id": 35,
@@ -243,7 +243,7 @@
    "dragon": {
       "id": 48,
       "short_description": "Dragon legends: places where dragons and winged serpents were said to live, terrorise the locals and be slain.",
-      "count": 29
+      "count": 34
    },
    "folklore-cat": {
       "id": 49,
@@ -273,7 +273,7 @@
    "folklore-vampire": {
       "id": 54,
       "short_description": "Vampires of folklore and the places they are said to haunt.",
-      "count": 5
+      "count": 6
    },
    "troll": {
       "id": 56,
@@ -283,7 +283,7 @@
    "folklore": {
       "id": 55,
       "short_description": "Local folklore and legends of every kind, from phantom beasts to strange customs.",
-      "count": 542
+      "count": 935
    },
    "folklore-swine": {
       "id": 46,
@@ -333,7 +333,7 @@
    "ghost-light": {
       "id": 65,
       "short_description": "Ghost lights: unexplained glowing lights such as will-o'-the-wisps and corpse candles, said to foretell death or lead travellers astray.",
-      "count": 23
+      "count": 34
    },
    "ghost-photo": {
       "id": 66,
@@ -384,7 +384,7 @@
    "haunted-road": {
       "id": 75,
       "short_description": "Haunted roads, where drivers report phantom figures, vehicles and animals.",
-      "count": 99
+      "count": 124
    },
    "haunted-stay": {
       "id": 76,
@@ -394,7 +394,7 @@
    "haunting": {
       "id": 77,
       "short_description": "Haunted places: buildings, roads and landscapes with reported ghosts.",
-      "count": 2449
+      "count": 6423
    },
    "headless-rider": {
       "id": 78,
@@ -419,7 +419,7 @@
    "hoard": {
       "id": 82,
       "short_description": "Places where buried hoards of coins, jewellery and other treasure were found.",
-      "count": 106
+      "count": 107
    },
    "hogback-grave": {
       "id": 83,
@@ -514,7 +514,7 @@
    "mothman": {
       "id": 101,
       "short_description": "Mothman, the red-eyed winged creature reported around Point Pleasant, West Virginia, in 1966 and 1967.",
-      "count": 2
+      "count": 3
    },
    "motte-and-bailey": {
       "id": 102,
@@ -626,7 +626,7 @@
    "possession": {
       "id": 123,
       "short_description": "Cases where people were said to be taken over by a demon or spirit, often ending in exorcism.",
-      "count": 57
+      "count": 81
    },
    "practitioner": {
       "id": 124,
@@ -830,12 +830,12 @@
    "tunnel": {
       "id": 163,
       "short_description": "Secret tunnels and passages of legend.",
-      "count": 29
+      "count": 121
    },
    "ufo": {
       "id": 164,
       "short_description": "Places where unidentified flying objects were reported, from single sightings to famous incidents with many witnesses.",
-      "count": 185
+      "count": 816
    },
    "uncontacted": {
       "id": 165,
@@ -855,7 +855,7 @@
    "urban-legend": {
       "id": 168,
       "short_description": "Modern folk tales told as true, usually by someone who heard it from a friend of a friend, and pinned to a real place.",
-      "count": 3
+      "count": 4
    },
    "vile-vortex": {
       "id": 169,
@@ -906,7 +906,7 @@
    "witch": {
       "id": 179,
       "short_description": "Witches of folklore: women and men said to cast spells, curse livestock and neighbours, or consort with the Devil.",
-      "count": 58
+      "count": 277
    },
    "witch-hunt-memorial-plaque": {
       "id": 177,
