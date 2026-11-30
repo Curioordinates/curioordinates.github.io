@@ -48,7 +48,7 @@
    "balancing-rock": {
       "id": 10,
       "short_description": "Rocks balanced improbably on top of others. Some can be rocked by hand, and many were said to have been placed by giants.",
-      "count": 14
+      "count": 15
    },
    "barrow": {
       "id": 11,
@@ -220,7 +220,7 @@
    "fairy": {
       "id": 44,
       "short_description": "Fairy folklore: places where the fair folk were seen, stole away mortals or left their mark.",
-      "count": 39
+      "count": 40
    },
    "fairy-tree": {
       "id": 43,
@@ -228,7 +228,7 @@
       "count": 3
    },
    "fluke": {
-      "count": 1
+      "count": 2
    },
    "folk-song": {
       "id": 45,
@@ -263,7 +263,7 @@
    "folklore-humanoid": {
       "id": 52,
       "short_description": "Humanoid creatures of folklore that are neither quite human nor ghost.",
-      "count": 1
+      "count": 64
    },
    "folklore-serpent": {
       "id": 53,
@@ -353,7 +353,7 @@
    "ghost-train": {
       "id": 69,
       "short_description": "'All Aboard...' Or should that be 'None Aboard'? Ghost trains tend to serve as reminders of tragedies long passed.",
-      "count": 6
+      "count": 7
    },
    "ghost-walk": {
       "id": 70,
@@ -499,7 +499,7 @@
    "merfolk": {
       "id": 98,
       "short_description": "Mermaids and mermen: half-human, half-fish beings said to lure sailors to their doom and sometimes marry mortals.",
-      "count": 34
+      "count": 59
    },
    "milestone": {
       "id": 99,
@@ -576,7 +576,7 @@
    "occult-shop": {
       "id": 113,
       "short_description": "Shops selling witchcraft, occult and esoteric supplies.",
-      "count": 90
+      "count": 91
    },
    "ossuary": {
       "id": 114,
@@ -725,7 +725,7 @@
    "sea-monster": {
       "id": 142,
       "short_description": "Large unknown creatures reported in seas and lakes, from Nessie in Loch Ness to the Turtle Lake Monster.",
-      "count": 21
+      "count": 23
    },
    "settlement": {
       "id": 143,
@@ -795,7 +795,7 @@
    "sunken-settlement": {
       "id": 156,
       "short_description": "Villages drowned by reservoirs and lakes, whose remains sometimes reappear in dry summers.",
-      "count": 9
+      "count": 11
    },
    "temple": {
       "id": 157,
