@@ -248,7 +248,7 @@
    "dragon": {
       "id": 48,
       "short_description": "Dragon legends: places where dragons and winged serpents were said to live, terrorise the locals and be slain.",
-      "count": 34
+      "count": 100
    },
    "folklore-cat": {
       "id": 49,
@@ -386,6 +386,11 @@
       "short_description": "Points where whole-degree lines of latitude and longitude cross.",
       "count": 9
    },
+   "haunted-doll": {
+      "id": 183,
+      "short_description": "Haunted dolls said to move, change expression or bring misfortune, such as Robert the Doll in Key West, and the places they are kept.",
+      "count": 33
+   },
    "haunted-road": {
       "id": 75,
       "short_description": "Haunted roads, where drivers report phantom figures, vehicles and animals.",
@@ -399,7 +404,7 @@
    "haunting": {
       "id": 77,
       "short_description": "Haunted places: buildings, roads and landscapes with reported ghosts.",
-      "count": 6423
+      "count": 6629
    },
    "headless-rider": {
       "id": 78,
@@ -504,7 +509,7 @@
    "merfolk": {
       "id": 98,
       "short_description": "Mermaids and mermen: half-human, half-fish beings said to lure sailors to their doom and sometimes marry mortals.",
-      "count": 59
+      "count": 93
    },
    "milestone": {
       "id": 99,
@@ -730,7 +735,7 @@
    "sea-monster": {
       "id": 142,
       "short_description": "Large unknown creatures reported in seas and lakes, from Nessie in Loch Ness to the Turtle Lake Monster.",
-      "count": 23
+      "count": 64
    },
    "settlement": {
       "id": 143,
@@ -840,7 +845,7 @@
    "ufo": {
       "id": 164,
       "short_description": "Places where unidentified flying objects were reported, from single sightings to famous incidents with many witnesses.",
-      "count": 816
+      "count": 883
    },
    "uncontacted": {
       "id": 165,
