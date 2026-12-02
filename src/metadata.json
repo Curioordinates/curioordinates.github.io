@@ -145,7 +145,7 @@
    "cryptid": {
       "id": 182,
       "short_description": "Creatures whose existence science has never confirmed, from Bigfoot and the Mothman to the Jersey Devil, and the places they are said to have been seen.",
-      "count": 10
+      "count": 14
    },
    "cup-and-ring": {
       "id": 29,
@@ -155,7 +155,7 @@
    "curse": {
       "id": 30,
       "short_description": "Places with a curse attached, from cursed buildings and families to blighted land, and the tales of how they came to be.",
-      "count": 614
+      "count": 699
    },
    "cyclopean": {
       "id": 31,
@@ -170,12 +170,12 @@
    "demon": {
       "id": 33,
       "short_description": "Tales of demons: evil spirits that tempt, torment or strike bargains with mortals.",
-      "count": 88
+      "count": 111
    },
    "devil": {
       "id": 34,
       "short_description": "Places where the Devil is said to have walked, struck bargains or left his mark.",
-      "count": 352
+      "count": 368
    },
    "devils-bridge": {
       "id": 35,
@@ -248,7 +248,7 @@
    "dragon": {
       "id": 48,
       "short_description": "Dragon legends: places where dragons and winged serpents were said to live, terrorise the locals and be slain.",
-      "count": 100
+      "count": 116
    },
    "folklore-cat": {
       "id": 49,
@@ -268,7 +268,7 @@
    "folklore-humanoid": {
       "id": 52,
       "short_description": "Humanoid creatures of folklore that are neither quite human nor ghost.",
-      "count": 64
+      "count": 75
    },
    "folklore-serpent": {
       "id": 53,
@@ -288,7 +288,7 @@
    "folklore": {
       "id": 55,
       "short_description": "Local folklore and legends of every kind, from phantom beasts to strange customs.",
-      "count": 935
+      "count": 1059
    },
    "folklore-swine": {
       "id": 46,
@@ -338,7 +338,7 @@
    "ghost-light": {
       "id": 65,
       "short_description": "Ghost lights: unexplained glowing lights such as will-o'-the-wisps and corpse candles, said to foretell death or lead travellers astray.",
-      "count": 34
+      "count": 36
    },
    "ghost-photo": {
       "id": 66,
@@ -394,7 +394,7 @@
    "haunted-road": {
       "id": 75,
       "short_description": "Haunted roads, where drivers report phantom figures, vehicles and animals.",
-      "count": 124
+      "count": 129
    },
    "haunted-stay": {
       "id": 76,
@@ -404,7 +404,7 @@
    "haunting": {
       "id": 77,
       "short_description": "Haunted places: buildings, roads and landscapes with reported ghosts.",
-      "count": 6629
+      "count": 7110
    },
    "headless-rider": {
       "id": 78,
@@ -509,7 +509,7 @@
    "merfolk": {
       "id": 98,
       "short_description": "Mermaids and mermen: half-human, half-fish beings said to lure sailors to their doom and sometimes marry mortals.",
-      "count": 93
+      "count": 113
    },
    "milestone": {
       "id": 99,
@@ -636,7 +636,7 @@
    "possession": {
       "id": 123,
       "short_description": "Cases where people were said to be taken over by a demon or spirit, often ending in exorcism.",
-      "count": 81
+      "count": 106
    },
    "practitioner": {
       "id": 124,
@@ -735,7 +735,7 @@
    "sea-monster": {
       "id": 142,
       "short_description": "Large unknown creatures reported in seas and lakes, from Nessie in Loch Ness to the Turtle Lake Monster.",
-      "count": 64
+      "count": 81
    },
    "settlement": {
       "id": 143,
@@ -840,12 +840,12 @@
    "tunnel": {
       "id": 163,
       "short_description": "Secret tunnels and passages of legend.",
-      "count": 121
+      "count": 136
    },
    "ufo": {
       "id": 164,
       "short_description": "Places where unidentified flying objects were reported, from single sightings to famous incidents with many witnesses.",
-      "count": 883
+      "count": 950
    },
    "uncontacted": {
       "id": 165,
@@ -905,7 +905,7 @@
    "weird": {
       "id": 175,
       "short_description": "Places that are simply strange and fit no other category, such as churches that seem to vanish from view.",
-      "count": 3
+      "count": 6
    },
    "wishing": {
       "id": 176,
@@ -916,7 +916,7 @@
    "witch": {
       "id": 179,
       "short_description": "Witches of folklore: women and men said to cast spells, curse livestock and neighbours, or consort with the Devil.",
-      "count": 277
+      "count": 295
    },
    "witch-hunt-memorial-plaque": {
       "id": 177,
