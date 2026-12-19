@@ -50,12 +50,16 @@ const PINS = (() => {
 
   // Deep link: "?l=51.05678,-2.40841&z=14&open" centres on a place and pops open the pin there, so a
   // WYRD Wiki story can link straight to its pin. No category is needed: the pin is found by its
-  // coordinates alone (compared at the 5 decimal places the data uses). If several pins share the
-  // exact spot, the first one loaded wins.
-  const round5 = (n) => Math.round(n * 1e5) / 1e5;
+  // coordinates alone. The data truncates coordinates to 5 decimal places (it does not round:
+  // 52.9430914 is stored as 52.94309, and -1.4775053 as -1.4775), while a link may carry the
+  // full-precision original, so both sides are truncated towards zero to 5 places before
+  // comparing. Rounding instead would miss any pin whose 6th decimal is 5 or more. The tiny
+  // epsilon stops a stored value like 1.22667 (122666.99999... when scaled, in floating point)
+  // truncating down to 1.22666. If several pins share the exact spot, the first one loaded wins.
+  const trunc5 = (n) => Math.trunc(n * 1e5 + Math.sign(n) * 1e-6) / 1e5;
   const openTarget =
     qs.open && qs.l && qs.l !== "me" && Number.isFinite(qs.latitude) && Number.isFinite(qs.longitude)
-      ? { lat: round5(qs.latitude), lng: round5(qs.longitude) }
+      ? { lat: trunc5(qs.latitude), lng: trunc5(qs.longitude) }
       : null;
   if (openTarget && !(Number(qs.z) >= 11)) {
     // zoom in far enough that the pin is not hidden inside a group bubble (groups end at Leaflet 11)
@@ -331,8 +335,8 @@ const PINS = (() => {
       if (
         openTarget &&
         !deepLinkOpened &&
-        round5(latitude) === openTarget.lat &&
-        round5(longitude) === openTarget.lng
+        trunc5(latitude) === openTarget.lat &&
+        trunc5(longitude) === openTarget.lng
       ) {
         deepLinkOpened = true;
         openPopup(feature, true);
@@ -392,8 +396,8 @@ const PINS = (() => {
           for (const line of texts[j].split("\n")) {
             const fields = line.split("\t");
             if (
-              round5(Number(fields[0])) === openTarget.lat &&
-              round5(Number(fields[1])) === openTarget.lng
+              trunc5(Number(fields[0])) === openTarget.lat &&
+              trunc5(Number(fields[1])) === openTarget.lng
             ) {
               await loadIcon(map, batch[j]);
               if (!deepLinkOpened) {
