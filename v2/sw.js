@@ -97,6 +97,7 @@ async function precacheApp() {
     "glyphs.js",
     "pins.js",
     "app.js",
+    "intro-panel.js",
   ];
   const sharedPaths = [
     "src/metadata.json",
