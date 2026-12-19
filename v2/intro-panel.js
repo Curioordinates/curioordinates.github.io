@@ -6,7 +6,7 @@
 (() => {
   const STORAGE_KEY = "introPanelDismissed";
   // URL parameters that position or configure the map rather than naming a category (see pins.js)
-  const RESERVED = new Set(["l", "z", "follow", "radar", "satellite", "sat", "ungroup", "debug", "all"]);
+  const RESERVED = new Set(["l", "z", "follow", "radar", "satellite", "sat", "ungroup", "debug", "all", "open"]);
 
   // The bare category words in a query string: "?haunting&z=5" -> ["haunting"]; "?l=51.5,-0.1&z=5" -> []
   const categoryTokens = (search) =>

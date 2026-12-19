@@ -48,6 +48,20 @@ const PINS = (() => {
   };
   parseLocation();
 
+  // Deep link: "?l=51.05678,-2.40841&z=14&open" centres on a place and pops open the pin there, so a
+  // WYRD Wiki story can link straight to its pin. No category is needed: the pin is found by its
+  // coordinates alone (compared at the 5 decimal places the data uses). If several pins share the
+  // exact spot, the first one loaded wins.
+  const round5 = (n) => Math.round(n * 1e5) / 1e5;
+  const openTarget =
+    qs.open && qs.l && qs.l !== "me" && Number.isFinite(qs.latitude) && Number.isFinite(qs.longitude)
+      ? { lat: round5(qs.latitude), lng: round5(qs.longitude) }
+      : null;
+  if (openTarget && !(Number(qs.z) >= 11)) {
+    // zoom in far enough that the pin is not hidden inside a group bubble (groups end at Leaflet 11)
+    qs.z = Number.isFinite(Number(qs.z)) ? Math.max(Number(qs.z), 11) : 14;
+  }
+
   // The view to open on, as the original: the URL's place and zoom; with no place, the visitor's timezone
   // (../timezone-location.js), or else the whole world at zoom 2.
   // When following the user (or l=me) with no place given, the world is shown until their position arrives.
@@ -123,11 +137,26 @@ const PINS = (() => {
   // Which tags to show: tags named in the URL override the settings page; tags new since the settings were saved
   // are shown unless they are opt-in (implicit: false).
   const chooseTags = (metadata) => {
-    const lowercaseUrl = window.location.href.toLowerCase();
+    // Category words are the bare words in the query string ("?haunting", "?l=51.5,-0.1&witches"),
+    // read as whole words (with a simple plural, as the intro panel reads them) rather than searched
+    // for anywhere in the URL, which also matched inside other words and values.
     const tagsPresentInUrl = [];
     const allTags = Object.keys(metadata);
-    for (const tag of allTags) {
-      if (lowercaseUrl.indexOf(tag) !== -1 && !tagsPresentInUrl.includes(tag)) {
+    const tokens = window.location.search
+      .replace(/^\?/, "")
+      .split("&")
+      .map((pair) => {
+        try {
+          return decodeURIComponent(pair.split("=")[0] || "").toLowerCase();
+        } catch (e) {
+          return "";
+        }
+      })
+      .filter(Boolean);
+    for (const token of tokens) {
+      const candidates = [token, token.replace(/s$/, ""), token.replace(/es$/, "")];
+      const tag = candidates.find((candidate) => metadata[candidate]);
+      if (tag && !tagsPresentInUrl.includes(tag)) {
         tagsPresentInUrl.push(tag);
       }
     }
@@ -269,6 +298,8 @@ const PINS = (() => {
     let metadata = {};
     let tagsPresentInUrl = [];
     let popup = null;
+    let deepLinkOpened = false;
+    let deepLinkPopupOpen = false;
 
     // Many files arrive close together, so the source is refreshed at most every 150 ms rather than once per file.
     let updateTimer = null;
@@ -287,17 +318,28 @@ const PINS = (() => {
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !metadata[typeName]) {
         return; // e.g. the empty line at the end of a file
       }
-      features.push({
+      const feature = {
         type: "Feature",
         geometry: { type: "Point", coordinates: [longitude, latitude] },
         // the exact latitude and longitude are kept for the info window's links: coordinates read back from the
         // drawn map are rounded to the tile grid
         properties: { tag: typeName, lat: latitude, lng: longitude, name, link, details, tags },
-      });
+      };
+      features.push(feature);
       scheduleUpdate();
+      // a deep link's pin, arriving with its category's data: pop it open (once)
+      if (
+        openTarget &&
+        !deepLinkOpened &&
+        round5(latitude) === openTarget.lat &&
+        round5(longitude) === openTarget.lng
+      ) {
+        deepLinkOpened = true;
+        openPopup(feature, true);
+      }
     };
 
-    const openPopup = (feature) => {
+    const openPopup = (feature, isDeepLink = false) => {
       const p = feature.properties;
       const thisPopup = new maplibregl.Popup({
         anchor: "bottom",
@@ -311,10 +353,12 @@ const PINS = (() => {
         if (popup === thisPopup) {
           popup = null;
           mapState.isPopupOpen = false;
+          deepLinkPopupOpen = false;
         }
       });
       const previous = popup;
       popup = thisPopup;
+      deepLinkPopupOpen = isDeepLink;
       previous?.remove();
       thisPopup.addTo(map);
       mapState.isPopupOpen = true;
@@ -329,12 +373,51 @@ const PINS = (() => {
       }
     };
 
+    // A deep link names no category, and the visitor's settings may hide the pin's category, so if the
+    // categories already loaded held no pin at the spot, look through the rest. Only deep links pay for
+    // this, it stops at the first match, and only the matching pin is added to the map, not its whole
+    // hidden category.
+    const searchOtherTags = async (tags) => {
+      const BATCH = 16;
+      for (let i = 0; i < tags.length && !deepLinkOpened; i += BATCH) {
+        const batch = tags.slice(i, i + BATCH);
+        const texts = await Promise.all(
+          batch.map((tag) =>
+            fetch(`${ROOT}data/cells/${tag}.tsv`)
+              .then((response) => (response.ok ? response.text() : ""))
+              .catch(() => ""),
+          ),
+        );
+        for (let j = 0; j < batch.length && !deepLinkOpened; j++) {
+          for (const line of texts[j].split("\n")) {
+            const fields = line.split("\t");
+            if (
+              round5(Number(fields[0])) === openTarget.lat &&
+              round5(Number(fields[1])) === openTarget.lng
+            ) {
+              await loadIcon(map, batch[j]);
+              if (!deepLinkOpened) {
+                add([Number(fields[0]), Number(fields[1])], batch[j], fields[2], fields[3], fields[4], fields[5]);
+              }
+              break;
+            }
+          }
+        }
+      }
+    };
+
     const rewriteUrl = () => {
       const { lat, lng } = map.getCenter();
       qs.latitude = Number(lat).toFixed(5);
       qs.longitude = Number(lng).toFixed(5);
       qs.z = toLeafletZoom(map.getZoom());
-      const parts = [`l=${qs.latitude},${qs.longitude}`, `z=${qs.z}`];
+      // while a deep link's pin is open, the URL keeps naming the pin itself (not wherever the map has
+      // been nudged to fit its info window), so copying it shares the open pin; once closed, the next
+      // move drops "open" again
+      const parts =
+        deepLinkPopupOpen && openTarget
+          ? [`l=${openTarget.lat.toFixed(5)},${openTarget.lng.toFixed(5)}`, `z=${qs.z}`, "open"]
+          : [`l=${qs.latitude},${qs.longitude}`, `z=${qs.z}`];
       if (qs.satellite || qs.sat) parts.push("satellite");
       if (qs.follow) parts.push("follow");
       if (qs.radar) parts.push("radar");
@@ -413,8 +496,17 @@ const PINS = (() => {
         metadata = md;
         const chosen = chooseTags(metadata);
         tagsPresentInUrl = chosen.tagsPresentInUrl;
-        for (const tag of chosen.load) {
-          loadIcon(map, tag).then(() => loadTsv(tag, add));
+        const loads = chosen.load.map((tag) =>
+          loadIcon(map, tag)
+            .then(() => loadTsv(tag, add))
+            .catch(() => {}),
+        );
+        if (openTarget) {
+          Promise.all(loads).then(() => {
+            if (!deepLinkOpened) {
+              searchOtherTags(Object.keys(metadata).filter((tag) => !chosen.load.includes(tag)));
+            }
+          });
         }
       });
     });
