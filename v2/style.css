@@ -57,3 +57,16 @@ html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: 
 #pop-cat img { vertical-align: middle; height: 1em; width: 1em; }
 .pop-details { color: var(--ink-faded); }
 #pop-links { margin-top: 1em; white-space: nowrap; }
+
+/* Intro panel: a parchment note in the plate's top-left corner, above the paper overlay (z-index 2)
+   like the buttons, under the loading cover (z-index 4). */
+#intro-panel { position: absolute; top: 20px; left: 20px; z-index: 3; max-width: min(320px, calc(100vw - 40px));
+  background: var(--parchment); color: var(--ink); border: 1px solid var(--ink); outline: 1px solid var(--brass);
+  outline-offset: 3px; border-radius: 4px; box-shadow: 0 3px 14px rgba(0,0,0,.4); padding: 14px 18px 16px; }
+#intro-panel[hidden] { display: none; }
+#intro-panel h1 { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; margin: 0 24px 6px 0; }
+#intro-panel p { font-family: var(--body); font-size: 15px; line-height: 1.45; margin: 0; }
+#intro-panel-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; cursor: pointer;
+  font-size: 20px; line-height: 1; color: var(--ink-faded); padding: 6px; }
+#intro-panel-close:hover { color: var(--ink); }
+#intro-panel-close:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
