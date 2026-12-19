@@ -50,13 +50,38 @@ const PINS = (() => {
 
   // Deep link: "?l=51.05678,-2.40841&z=14&open" centres on a place and pops open the pin there, so a
   // WYRD Wiki story can link straight to its pin. No category is needed: the pin is found by its
-  // coordinates alone (compared at the 5 decimal places the data uses). If several pins share the
-  // exact spot, the first one loaded wins.
-  const round5 = (n) => Math.round(n * 1e5) / 1e5;
+  // coordinates alone. The data truncates coordinates to 5 decimal places (it does not round:
+  // 52.9430914 is stored as 52.94309, and -1.4775053 as -1.4775), while a link may carry the
+  // full-precision original. Matching by rounding the link to 5 places would miss any pin
+  // whose 6th decimal is 5 or more, so candidates are matched by distance instead (below),
+  // and the truncated form is kept for the shared URL. The tiny
+  // epsilon stops a stored value like 1.22667 (122666.99999... when scaled, in floating point)
+  // truncating down to 1.22666.
+  // Several pins can fall in the same truncated cell (or just across its edge, if a link's
+  // coordinates were rounded rather than truncated), so candidates within a small tolerance
+  // are collected and the one nearest the link's full-precision coordinates is opened, rather
+  // than whichever happened to load first. Pins at identical stored coordinates tie, and the
+  // first of those wins: nothing in the link can tell them apart.
+  const trunc5 = (n) => Math.trunc(n * 1e5 + Math.sign(n) * 1e-6) / 1e5;
   const openTarget =
     qs.open && qs.l && qs.l !== "me" && Number.isFinite(qs.latitude) && Number.isFinite(qs.longitude)
-      ? { lat: round5(qs.latitude), lng: round5(qs.longitude) }
+      ? {
+          lat: trunc5(qs.latitude),
+          lng: trunc5(qs.longitude),
+          fullLat: qs.latitude,
+          fullLng: qs.longitude,
+        }
       : null;
+  // 0.00002 degrees is about 2 m: enough for a pin in the same truncated cell (at most
+  // 0.000014 away) or just across the edge from a rounded link, far too small to open a
+  // merely nearby pin for a link that names no pin at all.
+  const deepLinkDistance2 = (latitude, longitude) => {
+    if (!openTarget) return null;
+    const dLat = latitude - openTarget.fullLat;
+    const dLng = longitude - openTarget.fullLng;
+    const distance2 = dLat * dLat + dLng * dLng;
+    return distance2 <= 0.00002 * 0.00002 ? distance2 : null;
+  };
   if (openTarget && !(Number(qs.z) >= 11)) {
     // zoom in far enough that the pin is not hidden inside a group bubble (groups end at Leaflet 11)
     qs.z = Number.isFinite(Number(qs.z)) ? Math.max(Number(qs.z), 11) : 14;
@@ -300,6 +325,7 @@ const PINS = (() => {
     let popup = null;
     let deepLinkOpened = false;
     let deepLinkPopupOpen = false;
+    const deepLinkCandidates = [];
 
     // Many files arrive close together, so the source is refreshed at most every 150 ms rather than once per file.
     let updateTimer = null;
@@ -327,19 +353,29 @@ const PINS = (() => {
       };
       features.push(feature);
       scheduleUpdate();
-      // a deep link's pin, arriving with its category's data: pop it open (once)
-      if (
-        openTarget &&
-        !deepLinkOpened &&
-        round5(latitude) === openTarget.lat &&
-        round5(longitude) === openTarget.lng
-      ) {
-        deepLinkOpened = true;
-        openPopup(feature, true);
+      // a possible deep link pin, arriving with its category's data: keep it as a candidate;
+      // the nearest candidate is popped open once loading finishes (see below)
+      if (!deepLinkOpened) {
+        const distance2 = deepLinkDistance2(latitude, longitude);
+        if (distance2 !== null) {
+          deepLinkCandidates.push({ feature, distance2 });
+        }
       }
     };
 
+    const openDeepLinkCandidate = () => {
+      if (deepLinkOpened || !deepLinkCandidates.length) {
+        return;
+      }
+      deepLinkCandidates.sort((a, b) => a.distance2 - b.distance2);
+      deepLinkOpened = true;
+      openPopup(deepLinkCandidates[0].feature, true);
+    };
+
     const openPopup = (feature, isDeepLink = false) => {
+      if (!isDeepLink) {
+        deepLinkOpened = true; // the visitor chose a pin themselves; do not hijack it
+      }
       const p = feature.properties;
       const thisPopup = new maplibregl.Popup({
         anchor: "bottom",
@@ -391,19 +427,16 @@ const PINS = (() => {
         for (let j = 0; j < batch.length && !deepLinkOpened; j++) {
           for (const line of texts[j].split("\n")) {
             const fields = line.split("\t");
-            if (
-              round5(Number(fields[0])) === openTarget.lat &&
-              round5(Number(fields[1])) === openTarget.lng
-            ) {
+            if (fields.length > 1 && deepLinkDistance2(Number(fields[0]), Number(fields[1])) !== null) {
               await loadIcon(map, batch[j]);
               if (!deepLinkOpened) {
                 add([Number(fields[0]), Number(fields[1])], batch[j], fields[2], fields[3], fields[4], fields[5]);
               }
-              break;
             }
           }
         }
       }
+      openDeepLinkCandidate();
     };
 
     const rewriteUrl = () => {
@@ -503,7 +536,9 @@ const PINS = (() => {
         );
         if (openTarget) {
           Promise.all(loads).then(() => {
-            if (!deepLinkOpened) {
+            if (deepLinkCandidates.length) {
+              openDeepLinkCandidate();
+            } else if (!deepLinkOpened) {
               searchOtherTags(Object.keys(metadata).filter((tag) => !chosen.load.includes(tag)));
             }
           });
