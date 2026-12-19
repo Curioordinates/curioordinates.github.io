@@ -99,6 +99,12 @@
         `Places on the Untamed Earth map tagged “${label.toLowerCase()}”. Tap a pin to read its story, ` +
           "or use the sliders at the bottom left to choose what the map shows.";
       document.title = `${label} — Untamed Earth`;
+      // point the canonical (and og:url) at this category URL, matching the sitemap entry,
+      // rather than the homepage canonical baked into the page
+      const categoryUrl = `https://untamed.earth/?${tag}`;
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.setAttribute("href", categoryUrl);
+      setMeta('meta[property="og:url"]', categoryUrl);
       if (description) {
         const metaDescription = `${description} Explore them on the Untamed Earth map.`;
         setMeta('meta[name="description"]', metaDescription);
