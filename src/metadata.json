@@ -486,6 +486,11 @@
       "short_description": "Treasures said to lie buried or hidden, still waiting to be found.",
       "count": 10
    },
+   "mad-science": {
+      "id": 184,
+      "short_description": "Mad science: eccentric inventors, strange experiments and secret laboratories, from attempts to bring the dead back to life to machines that were never meant to work.",
+      "count": 38
+   },
    "manmade-cave": {
       "id": 94,
       "short_description": "Man-made caves and tunnels, from chalk mines to the mysterious erdstall passages of central Europe.",
@@ -766,6 +771,11 @@
       "id": 148,
       "short_description": "People said to have been carried off by spirits, often to a churchyard.",
       "count": 3
+   },
+   "spooky-science": {
+      "id": 185,
+      "short_description": "Spooky science: places where researchers set out to study the paranormal, from ghost hunts with instruments and séance investigations to psychical research labs.",
+      "count": 15
    },
    "runestone": {
       "id": 149,
