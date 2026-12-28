@@ -1,6 +1,6 @@
-// The original map, drawn with the same MapLibre engine as /v2/. Only the basemap differs: CARTO's Positron vector
+// The original map, drawn with the same MapLibre engine as the v2 map at the root. Only the basemap differs: CARTO's Positron vector
 // style, or Esri's World Imagery with "satellite" (or "sat") in the URL. Pins, grouping, info windows, the URL and
-// following the user all come from v2/pins.js.
+// following the user all come from /pins.js.
 (() => {
   const params = new URLSearchParams(window.location.search);
   const satellite = params.has("satellite") || params.has("sat");

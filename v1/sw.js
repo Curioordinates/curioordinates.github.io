@@ -1,0 +1,208 @@
+/**
+ * Service worker for the v1 map (scope /v1/): offline support for the original map.
+ * Precaches shell, CDN deps, metadata, and PNG markers (per metadata keys + you.png);
+ * cell TSVs are cached on first fetch. Shared files live at the site root, one level up;
+ * the v2 map at the root has its own worker, which leaves /v1/ to this one.
+ */
+
+const CACHE_STATIC = "v1-static-v1";
+const CACHE_RUNTIME = "v1-runtime-v1";
+
+const CDN_ASSETS = [
+  "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css",
+  "https://gc.zgo.at/count.js",
+];
+
+function appBase() {
+  return new URL(".", self.location.href).href;
+}
+
+function siteRoot() {
+  return new URL("..", self.location.href).href;
+}
+
+function interceptKind(url) {
+  const h = url.hostname;
+  if (h.includes("basemaps.cartocdn.com") || h.includes("arcgisonline.com")) {
+    return "tile";
+  }
+  if (h.endsWith("unpkg.com") || h === "gc.zgo.at") {
+    return "cdn";
+  }
+  return null;
+}
+
+async function safeCachePut(cache, requestUrl, response) {
+  try {
+    if (response.ok) {
+      await cache.put(requestUrl, response.clone());
+    }
+  } catch (e) {
+    console.warn("[sw] cache put failed", requestUrl, e);
+  }
+}
+
+async function safePrecacheUrl(cache, url) {
+  try {
+    const res = await fetch(url, { cache: "reload" });
+    await safeCachePut(cache, url, res);
+  } catch (e) {
+    console.warn("[sw] precache skip", url, e);
+  }
+}
+
+/**
+ * Raster icons used by the map (`./markers/<tag>.png`, plus `you.png` for follow mode).
+ * SVGs in /markers are sources — not loaded by the map.
+ */
+async function precacheMarkerPngs(cache, root) {
+  const metaUrl = new URL("src/metadata.json", root).href;
+  let metaRes = await cache.match(metaUrl);
+  if (!metaRes) {
+    try {
+      metaRes = await fetch(metaUrl, { cache: "reload" });
+    } catch (e) {
+      console.warn("[sw] metadata unavailable for marker precache", e);
+      return;
+    }
+  }
+  if (!metaRes.ok) {
+    return;
+  }
+  let meta;
+  try {
+    meta = await metaRes.json();
+  } catch (e) {
+    console.warn("[sw] metadata parse failed", e);
+    return;
+  }
+  const names = new Set(Object.keys(meta));
+  names.add("you");
+  await Promise.all(
+    [...names].map((key) =>
+      safePrecacheUrl(cache, new URL(`markers/${key}.png`, root).href)
+    )
+  );
+}
+
+async function precacheApp() {
+  const base = appBase();
+  const cache = await caches.open(CACHE_STATIC);
+
+  const root = siteRoot();
+  const localPaths = [
+    "index.html",
+    "settings.html",
+    "script.js",
+    "settings.js",
+    "stylesheet.css",
+  ];
+  const sharedPaths = [
+    "images/folder.svg",
+    "images/google-maps.svg",
+    "images/komoot.svg",
+    "images/osm.svg",
+    "images/wikimap.svg",
+    "src/metadata.json",
+    "timezone-location.js",
+    "maplibre-gl.js",
+    "pins.js",
+  ];
+
+  await Promise.all([
+    ...localPaths.map((p) => safePrecacheUrl(cache, new URL(p, base).href)),
+    ...sharedPaths.map((p) => safePrecacheUrl(cache, new URL(p, root).href)),
+    ...CDN_ASSETS.map((u) => safePrecacheUrl(cache, u)),
+  ]);
+
+  await precacheMarkerPngs(cache, root);
+}
+
+// GitHub Pages lets browsers reuse files for 10 minutes without asking, so a plain fetch here can mix a new page
+// with old scripts after a deploy. The site's own files are therefore always revalidated with the server (cheap:
+// unchanged files come back as 304s). The redirect mode is kept so page navigations still follow redirects safely.
+const fresh = (request) =>
+  new Request(request.url, {
+    cache: "no-cache",
+    redirect: request.redirect,
+    credentials: request.credentials,
+  });
+
+async function networkFirstWithCache(request, cacheName, revalidate = false) {
+  const cache = await caches.open(cacheName);
+  try {
+    const response = await fetch(revalidate ? fresh(request) : request);
+    await safeCachePut(cache, request.url, response);
+    return response;
+  } catch (err) {
+    let cached = await cache.match(request);
+    if (!cached) {
+      cached = await cache.match(request, { ignoreSearch: true });
+    }
+    if (!cached && request.mode === "navigate") {
+      const path = new URL(request.url).pathname;
+      const base = appBase();
+      if (path.endsWith("/") || path.endsWith("/index.html")) {
+        cached = await cache.match(new URL("index.html", base).href);
+      } else if (path.endsWith("/settings.html")) {
+        cached = await cache.match(new URL("settings.html", base).href);
+      }
+    }
+    if (cached) {
+      return cached;
+    }
+    throw err;
+  }
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    precacheApp().then(() => {
+      self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.map((key) => {
+          if (
+            key.startsWith("v1-") &&
+            key !== CACHE_STATIC &&
+            key !== CACHE_RUNTIME
+          ) {
+            return caches.delete(key);
+          }
+          return Promise.resolve();
+        })
+      );
+      await self.clients.claim();
+    })()
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") {
+    return;
+  }
+
+  const url = new URL(request.url);
+
+  if (url.origin === self.location.origin) {
+    event.respondWith(networkFirstWithCache(request, CACHE_STATIC, true));
+    return;
+  }
+
+  const kind = interceptKind(url);
+  if (kind === "cdn") {
+    event.respondWith(networkFirstWithCache(request, CACHE_STATIC));
+    return;
+  }
+  if (kind === "tile") {
+    event.respondWith(networkFirstWithCache(request, CACHE_RUNTIME));
+  }
+});

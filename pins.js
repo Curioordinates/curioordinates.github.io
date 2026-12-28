@@ -1,10 +1,10 @@
-/* Pins: the places, icons, grouping and info windows shared by both maps (/index.html with /script.js, and /v2/),
+/* Pins: the places, icons, grouping and info windows shared by both maps (the v2 map at the root, and /v1/ with /v1/script.js),
    drawn natively by MapLibre. The data is read as the original Leaflet map read it: src/metadata.json lists the tags,
    data/cells/<tag>.tsv holds each tag's places, markers/<tag>.png is its icon, and the tags shown come from the
    URL or from the settings page (localStorage "settings"). */
 const PINS = (() => {
-  // the site root, worked out from where this file lives (/v2/pins.js), so either map's page can load it
-  const ROOT = new URL("..", document.currentScript.src).href;
+  // the site root, worked out from where this file lives (/pins.js), so either map's page can load it
+  const ROOT = new URL(".", document.currentScript.src).href;
 
   // Leaflet counts zoom in 256 px tiles and MapLibre in 512 px ones, so the same view is one zoom level less here.
   // URLs keep Leaflet's numbers so links work in both maps.
@@ -67,7 +67,7 @@ const PINS = (() => {
   }
 
   // The view to open on, as the original: the URL's place and zoom; with no place, the visitor's timezone
-  // (../timezone-location.js), or else the whole world at zoom 2.
+  // (/timezone-location.js), or else the whole world at zoom 2.
   // When following the user (or l=me) with no place given, the world is shown until their position arrives.
   const initialView = () => {
     const located = followUser || qs.l === "me";

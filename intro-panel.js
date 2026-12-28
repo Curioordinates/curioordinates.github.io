@@ -81,7 +81,7 @@
     });
   };
 
-  fetch(new URL("../src/metadata.json", document.currentScript.src))
+  fetch(new URL("src/metadata.json", document.currentScript.src))
     .then((response) => (response.ok ? response.json() : {}))
     .catch(() => ({}))
     .then((metadata) => {
